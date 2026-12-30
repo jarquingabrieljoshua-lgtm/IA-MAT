@@ -1,0 +1,36 @@
+name: Crear APK de IA MAT
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar archivos
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Descomprimir proyecto
+        run: |
+          unzip -o IA-MAT-proyecto-compilacion-nube.zip -d proyecto
+
+      - name: Dar permisos a Gradle
+        run: |
+          chmod +x proyecto/gradlew
+
+      - name: Compilar APK
+        working-directory: proyecto
+        run: ./gradlew assembleDebug
+
+      - name: Guardar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: IA-MAT-APK
+          path: proyecto/app/build/outputs/apk/debug/app-debug.apk
